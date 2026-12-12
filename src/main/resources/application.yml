@@ -28,3 +28,10 @@ logging:
   level:
     com.example.campus: INFO
     org.hibernate.SQL: DEBUG
+
+llm:
+  base-url: https://api.deepseek.com
+  model: deepseek-chat
+  api-key: ${DEEPSEEK_API_KEY}
+  timeout-seconds: 30
+  max-retries: 1

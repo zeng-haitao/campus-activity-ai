@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园活动知识问答（RAG）</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <h1>校园活动知识问答</h1>
+    <p class="subtitle">基于知识库的检索增强回答，附来源依据</p>
+</header>
+
+<main class="layout" style="grid-template-columns: 1fr;">
+    <section class="card">
+        <h2>请输入问题</h2>
+        <div class="row" style="grid-template-columns: 1fr auto;">
+            <input type="text" id="question" placeholder="如：社团活动审批需要提前几天？">
+            <button type="button" id="askBtn" style="width:auto;padding:9px 24px;">提问</button>
+        </div>
+        <div id="answerBox" class="message" hidden></div>
+        <div id="sourceBox" class="plan-list" style="margin-top:12px;"></div>
+    </section>
+</main>
+
+<script>
+    const questionInput = document.getElementById('question');
+    const askBtn = document.getElementById('askBtn');
+    const answerBox = document.getElementById('answerBox');
+    const sourceBox = document.getElementById('sourceBox');
+
+    async function ask() {
+        const question = questionInput.value.trim();
+        if (!question) {
+            alert('请输入问题');
+            return;
+        }
+        askBtn.disabled = true;
+        askBtn.textContent = '思考中...';
+        answerBox.hidden = true;
+        sourceBox.innerHTML = '';
+
+        try {
+            const res = await fetch('/api/rag/ask', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({question: question})
+            });
+            const data = await res.json();
+            answerBox.className = 'message ' + (data.sufficient ? 'success' : 'error');
+            answerBox.textContent = data.answer;
+            answerBox.hidden = false;
+
+            if (data.sources && data.sources.length) {
+                sourceBox.innerHTML = '<h2 style="font-size:16px;">参考来源</h2>' +
+                    data.sources.map(function (s) {
+                        return '<div class="plan-item"><div class="plan-title">' + s.source + '</div>'
+                            + '<div class="plan-meta">片段 ' + s.chunkId + ' · 相关度 '
+                            + s.score.toFixed(3) + '</div></div>';
+                    }).join('');
+            }
+        } catch (e) {
+            answerBox.className = 'message error';
+            answerBox.textContent = '请求失败，请稍后重试';
+            answerBox.hidden = false;
+        } finally {
+            askBtn.disabled = false;
+            askBtn.textContent = '提问';
+        }
+    }
+
+    askBtn.addEventListener('click', ask);
+    questionInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            ask();
+        }
+    });
+
+    // 支持通过 URL 参数 q 自动提问，便于演示和截图
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get('q');
+    if (preset) {
+        questionInput.value = preset;
+        ask();
+    }
+</script>
+</body>
+</html>
