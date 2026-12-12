@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI校园活动一键生成平台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <h1>AI校园活动一键生成平台</h1>
+    <p class="subtitle">基础功能版 · 活动方案录入与管理</p>
+</header>
+
+<main class="layout">
+    <section class="card">
+        <h2>新建活动方案</h2>
+        <form id="planForm">
+            <label>活动类型
+                <select name="activityType" required>
+                    <option value="">请选择</option>
+                    <option>主题班会</option>
+                    <option>社团活动</option>
+                    <option>志愿服务</option>
+                    <option>文体比赛</option>
+                </select>
+            </label>
+            <label>活动主题
+                <input type="text" name="title" maxlength="100" placeholder="如：诚信考试主题班会" required>
+            </label>
+            <div class="row">
+                <label>参与人数
+                    <input type="number" name="participantCount" min="1" required>
+                </label>
+                <label>时长(分钟)
+                    <input type="number" name="durationMinutes" min="1" required>
+                </label>
+            </div>
+            <label>预算上限(元)
+                <input type="number" name="budgetLimit" min="0" step="0.01" required>
+            </label>
+            <label>活动地点
+                <input type="text" name="location" maxlength="100">
+            </label>
+            <label>特殊要求
+                <textarea name="specialRequirement" maxlength="500" rows="3"></textarea>
+            </label>
+            <button type="submit" id="submitBtn">保存方案</button>
+        </form>
+        <div id="message" class="message" hidden></div>
+    </section>
+
+    <section class="card">
+        <h2>历史方案</h2>
+        <div id="planList" class="plan-list">
+            <p class="hint">加载中...</p>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
