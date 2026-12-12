@@ -1,0 +1,29 @@
+@startuml
+actor 用户 as U
+participant 表单页 as P
+participant PlanController as C
+participant PlanService as S
+participant LlmClient as L
+participant DeepSeek as D
+participant ValidationService as V
+U -> P : 填写并提交
+P -> C : POST /api/plans
+C -> S : generate(dto)
+S -> L : 调用模型
+L -> D : HTTPS 请求
+alt 正常返回
+  D --> L : 生成内容
+  L --> S : 原始输出
+  S -> V : 预算/时间校验
+  V --> S : 通过
+  S --> C : 方案对象
+  C --> P : 200
+  P --> U : 展示结果，等待人工确认
+else 超时/失败
+  D --x L : 超时
+  L -> L : 重试一次
+  L --> S : 仍失败
+  S -> S : 加载模板兜底
+  S --> C : 模板方案（标注模板模式）
+end
+@enduml

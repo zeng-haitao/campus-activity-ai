@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+actor "学生干部" as U
+actor "审核老师" as T
+rectangle "AI校园活动一键生成平台（本软件）" as P
+cloud "DeepSeek 云端模型服务" as DS
+database "H2 / MySQL" as DB
+U --> P : 填写表单、编辑确认
+P --> DS : HTTPS POST 活动参数
+DS --> P : 返回生成方案
+P --> DB : 读写方案记录
+T .. P : 线下审核导出文件
+@enduml

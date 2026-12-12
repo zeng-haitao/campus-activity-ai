@@ -1,0 +1,32 @@
+@startuml
+package "表现层 presentation" {
+  [首页/表单页]
+  [结果编辑页]
+}
+package "控制层 controller" {
+  [PlanController]
+  [ExportController]
+}
+package "业务层 service" {
+  [PlanService]
+  [PromptBuilder]
+  [ResultParser]
+  [ValidationService]
+  [TemplateService]
+}
+package "AI客户端 ai-client" {
+  [LlmClient]
+}
+package "数据层 repository" {
+  [PlanRepository]
+  [Plan 实体]
+}
+[PlanController] --> [PlanService]
+[PlanService] --> [PromptBuilder]
+[PlanService] --> [LlmClient]
+[LlmClient] --> [ResultParser]
+[PlanService] --> [ValidationService]
+[PlanService] --> [PlanRepository]
+[PlanService] --> [TemplateService]
+[ExportController] --> [PlanService]
+@enduml

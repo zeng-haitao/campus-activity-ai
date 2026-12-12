@@ -1,0 +1,24 @@
+@startuml
+entity Plan {
+  * id : Long
+  --
+  activityType : String
+  title : String
+  participantCount : Integer
+  durationMinutes : Integer
+  budgetLimit : BigDecimal
+  location : String
+  specialRequirement : String
+  status : Enum [DRAFT/GENERATED/CONFIRMED]
+  createdAt : LocalDateTime
+  updatedAt : LocalDateTime
+}
+entity PlanSection {
+  * id : Long
+  --
+  planId : Long
+  sectionType : String
+  content : Text
+}
+Plan ||--o{ PlanSection
+@enduml
