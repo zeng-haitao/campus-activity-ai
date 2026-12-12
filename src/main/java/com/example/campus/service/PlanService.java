@@ -79,6 +79,31 @@ public class PlanService {
     }
 
     /**
+     * 编辑更新已有方案。
+     */
+    @Transactional
+    public PlanResponse update(Long id, PlanRequest request) {
+        Plan plan = planRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("活动方案不存在, id=" + id));
+        if (!plan.getTitle().equals(request.getTitle())
+                && planRepository.existsByTitle(request.getTitle())) {
+            throw new DuplicatePlanException("活动主题已存在: " + request.getTitle());
+        }
+        plan.setActivityType(request.getActivityType());
+        plan.setTitle(request.getTitle());
+        plan.setParticipantCount(request.getParticipantCount());
+        plan.setDurationMinutes(request.getDurationMinutes());
+        plan.setBudgetLimit(request.getBudgetLimit());
+        plan.setLocation(request.getLocation());
+        plan.setSpecialRequirement(request.getSpecialRequirement());
+        plan.setUpdatedAt(LocalDateTime.now());
+
+        Plan updated = planRepository.save(plan);
+        log.info("更新活动方案成功 id={} title={}", updated.getId(), updated.getTitle());
+        return toResponse(updated);
+    }
+
+    /**
      * 实体转响应对象。
      */
     private PlanResponse toResponse(Plan plan) {

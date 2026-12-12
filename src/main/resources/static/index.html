@@ -14,7 +14,7 @@
 
 <main class="layout">
     <section class="card">
-        <h2>新建活动方案</h2>
+        <h2 id="formHeading">新建活动方案</h2>
         <form id="planForm">
             <label>活动类型
                 <select name="activityType" required>
@@ -45,7 +45,10 @@
             <label>特殊要求
                 <textarea name="specialRequirement" maxlength="500" rows="3"></textarea>
             </label>
-            <button type="submit" id="submitBtn">保存方案</button>
+            <div class="btn-row">
+                <button type="submit" id="submitBtn">保存方案</button>
+                <button type="button" id="cancelBtn" class="btn-secondary" hidden>取消编辑</button>
+            </div>
         </form>
         <div id="message" class="message" hidden></div>
     </section>

@@ -91,6 +91,26 @@ button:disabled {
     cursor: not-allowed;
 }
 
+.btn-row {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-secondary {
+    background: #fff;
+    color: #1d4ed8;
+    border: 1px solid #1d4ed8;
+}
+
+.btn-edit {
+    width: auto;
+    margin-top: 10px;
+    padding: 6px 16px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 13px;
+}
+
 .message {
     margin-top: 12px;
     padding: 10px 12px;
