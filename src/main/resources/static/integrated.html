@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI校园活动一键生成（集成版）</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <h1>AI校园活动一键生成</h1>
+    <p class="subtitle">填写表单 · AI 生成 · 预览编辑 · 保存确认，完整核心任务流程</p>
+</header>
+
+<main class="layout">
+    <section class="card">
+        <h2>活动信息</h2>
+        <label>活动类型
+            <input type="text" id="activityType" value="主题班会">
+        </label>
+        <label>活动主题
+            <input type="text" id="title" value="诚信考试主题班会">
+        </label>
+        <div class="row">
+            <label>参与人数
+                <input type="number" id="participantCount" value="45" min="1">
+            </label>
+            <label>时长（分钟）
+                <input type="number" id="durationMinutes" value="45" min="1">
+            </label>
+        </div>
+        <div class="row">
+            <label>预算上限（元）
+                <input type="number" id="budgetLimit" value="200" min="0" step="0.01">
+            </label>
+            <label>活动地点
+                <input type="text" id="location" value="教学楼A301">
+            </label>
+        </div>
+        <label>特殊要求
+            <textarea id="specialRequirement" rows="2">需包含案例讨论</textarea>
+        </label>
+        <label>生成版本
+            <select id="version">
+                <option value="V1">V1 直接生成</option>
+                <option value="V2" selected>V2 RAG 增强</option>
+            </select>
+        </label>
+        <button type="button" id="genBtn">AI 一键生成</button>
+        <div id="inputMsg" class="message error" hidden></div>
+    </section>
+
+    <section class="card">
+        <h2>方案处理</h2>
+        <div id="processing" class="message" hidden>
+            <p style="margin:0;">处理中，请稍候（无法获知实际进度，不显示百分比）</p>
+        </div>
+        <div id="cancelRow" class="btn-row" style="margin-top:8px;" hidden>
+            <button type="button" id="cancelBtn" class="btn-secondary">取消生成</button>
+        </div>
+
+        <div id="statusBox" class="message" hidden></div>
+        <div id="planBox"></div>
+        <div id="sourceBox" style="margin-top:10px;"></div>
+        <div id="metaBox" class="plan-meta" style="margin-top:10px;"></div>
+
+        <div id="actionRow" class="btn-row" style="margin-top:12px;" hidden>
+            <button type="button" id="saveBtn">保存方案</button>
+            <button type="button" id="regenBtn" class="btn-secondary">重新生成</button>
+            <button type="button" id="discardBtn" class="btn-secondary">放弃</button>
+        </div>
+        <div id="confirmRow" class="btn-row" style="margin-top:10px;" hidden>
+            <button type="button" id="confirmBtn">确认方案</button>
+            <a href="index.html" style="align-self:center;">转人工录入</a>
+        </div>
+        <div id="failRow" class="btn-row" style="margin-top:10px;" hidden>
+            <button type="button" id="retryBtn" class="btn-secondary">重新生成</button>
+            <a href="index.html" style="align-self:center;">转人工录入</a>
+        </div>
+    </section>
+</main>
+
+<main class="layout" style="grid-template-columns:1fr;">
+    <section class="card">
+        <h2>历史方案</h2>
+        <div id="planList" class="plan-list"><p class="hint">加载中...</p></div>
+    </section>
+</main>
+
+<script>
+    let currentTaskId = null;
+    let pollTimer = null;
+    let savedPlanId = null;
+
+    const $ = id => document.getElementById(id);
+
+    function collectInput() {
+        return {
+            activityType: $('activityType').value.trim(),
+            title: $('title').value.trim(),
+            participantCount: Number($('participantCount').value),
+            durationMinutes: Number($('durationMinutes').value),
+            budgetLimit: Number($('budgetLimit').value),
+            location: $('location').value.trim(),
+            specialRequirement: $('specialRequirement').value.trim()
+        };
+    }
+
+    function resetResult() {
+        $('processing').hidden = true;
+        $('cancelRow').hidden = true;
+        $('statusBox').hidden = true;
+        $('planBox').innerHTML = '';
+        $('sourceBox').innerHTML = '';
+        $('metaBox').innerHTML = '';
+        $('actionRow').hidden = true;
+        $('confirmRow').hidden = true;
+        $('failRow').hidden = true;
+        $('inputMsg').hidden = true;
+        savedPlanId = null;
+    }
+
+    async function startGenerate() {
+        resetResult();
+        currentTaskId = null;
+        $('genBtn').disabled = true;
+        $('processing').hidden = false;
+        $('cancelRow').hidden = false;
+        try {
+            const res = await fetch('/api/integrated/generate?version=' + $('version').value, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(collectInput())
+            });
+            const data = await res.json();
+            if (res.status === 400) {
+                $('processing').hidden = true;
+                $('cancelRow').hidden = true;
+                $('inputMsg').textContent = '输入校验失败：' + Object.values(data.fields || {}).join('；');
+                $('inputMsg').hidden = false;
+                return;
+            }
+            currentTaskId = data.taskId;
+            pollTimer = setInterval(pollTask, 1200);
+        } catch (e) {
+            $('processing').hidden = true;
+            $('cancelRow').hidden = true;
+            $('inputMsg').textContent = '网络异常，请稍后重试';
+            $('inputMsg').hidden = false;
+        } finally {
+            $('genBtn').disabled = false;
+        }
+    }
+
+    async function pollTask() {
+        if (!currentTaskId) {
+            return;
+        }
+        const res = await fetch('/api/integrated/tasks/' + currentTaskId);
+        const data = await res.json();
+        if (data.status === 'PENDING' || data.status === 'PROCESSING') {
+            return;
+        }
+        clearInterval(pollTimer);
+        $('processing').hidden = true;
+        $('cancelRow').hidden = true;
+        renderTerminal(data);
+    }
+
+    function renderTerminal(data) {
+        const box = $('statusBox');
+        box.hidden = false;
+        if (data.status === 'SUCCESS') {
+            box.className = 'message success';
+            box.textContent = 'AI 生成完成，请核对并可直接修改各分节，确认后保存';
+            renderEditable(data.result.plan);
+            renderSources(data.result);
+            renderMeta(data.result);
+            $('actionRow').hidden = false;
+        } else if (data.status === 'FAILED') {
+            box.className = 'message error';
+            box.textContent = '生成失败：' + (data.errorMessage || '模型或网络异常') + '，可重试或转人工录入';
+            $('actionRow').hidden = true;
+            $('failRow').hidden = false;
+        } else {
+            box.className = 'message error';
+            box.textContent = '任务已取消，未保存任何数据';
+        }
+    }
+
+    function renderEditable(plan) {
+        const wrap = $('planBox');
+        const head = document.createElement('div');
+        head.className = 'plan-item';
+        head.innerHTML = '<div class="plan-title">' + plan.title + '</div>'
+            + '<div class="plan-meta">预估总预算：' + plan.estimatedBudget + ' 元</div>';
+        wrap.appendChild(head);
+        (plan.sections || []).forEach(function (s, idx) {
+            const item = document.createElement('div');
+            item.className = 'plan-item';
+            item.innerHTML = '<div class="plan-title">' + s.sectionType + '</div>';
+            const ta = document.createElement('textarea');
+            ta.rows = 4;
+            ta.id = 'sec-' + idx;
+            ta.value = s.content;
+            item.appendChild(ta);
+            wrap.appendChild(item);
+        });
+    }
+
+    function renderSources(result) {
+        if (result.retrievedSources && result.retrievedSources.length) {
+            $('sourceBox').innerHTML = '<h2 style="font-size:15px;">检索来源</h2>'
+                + result.retrievedSources.map(s => '<div class="plan-meta">' + s + '</div>').join('');
+        }
+    }
+
+    function renderMeta(result) {
+        $('metaBox').innerHTML = '版本：' + result.version + ' · 调用：' + result.modelCalls
+            + ' 次 · Token：' + result.totalTokens + ' · 耗时：' + result.elapsedMs
+            + ' ms · 估算费用：' + result.estimatedCost + ' 元';
+    }
+
+    function collectEditedPlan() {
+        const sections = [];
+        const original = currentTaskId;
+        // 从 DOM 读取各分节
+        document.querySelectorAll('#planBox .plan-item').forEach(function (item, idx) {
+            const title = item.querySelector('.plan-title');
+            const ta = item.querySelector('textarea');
+            if (ta) {
+                sections.push({sectionType: title.textContent, content: ta.value});
+            }
+        });
+        const first = document.querySelector('#planBox .plan-item .plan-title');
+        return {
+            title: first ? first.textContent : $('title').value,
+            estimatedBudget: Number($('budgetLimit').value),
+            sections: sections
+        };
+    }
+
+    async function save() {
+        $('saveBtn').disabled = true;
+        try {
+            const res = await fetch('/api/integrated/tasks/' + currentTaskId + '/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(collectEditedPlan())
+            });
+            const data = await res.json();
+            savedPlanId = data.persistedPlanId;
+            const box = $('statusBox');
+            box.className = 'message success';
+            box.textContent = '已保存，方案编号 ' + savedPlanId + '，可进一步确认';
+            $('actionRow').hidden = true;
+            $('confirmRow').hidden = false;
+            loadList();
+        } catch (e) {
+            $('statusBox').className = 'message error';
+            $('statusBox').textContent = '保存失败，请稍后重试';
+        } finally {
+            $('saveBtn').disabled = false;
+        }
+    }
+
+    async function confirm() {
+        if (!savedPlanId) {
+            return;
+        }
+        $('confirmBtn').disabled = true;
+        const res = await fetch('/api/integrated/plans/' + savedPlanId + '/confirm', {method: 'POST'});
+        if (res.ok) {
+            $('statusBox').className = 'message success';
+            $('statusBox').textContent = '方案已确认（CONFIRMED），流程完成';
+            $('confirmRow').hidden = true;
+            loadList();
+        }
+        $('confirmBtn').disabled = false;
+    }
+
+    async function loadList() {
+        const res = await fetch('/api/plans');
+        const plans = await res.json();
+        if (!plans.length) {
+            $('planList').innerHTML = '<p class="hint">暂无方案</p>';
+            return;
+        }
+        $('planList').innerHTML = plans.map(p =>
+            '<div class="plan-item"><div class="plan-title">' + p.title + '</div>'
+            + '<div class="plan-meta">' + p.activityType + ' · ' + p.participantCount
+            + '人 · 分节 ' + p.sections.length + ' 个</div>'
+            + '<span class="tag">' + p.status + '</span></div>').join('');
+    }
+
+    $('genBtn').addEventListener('click', startGenerate);
+    $('cancelBtn').addEventListener('click', async function () {
+        if (currentTaskId) {
+            await fetch('/api/integrated/tasks/' + currentTaskId + '/cancel', {method: 'POST'});
+        }
+        if (pollTimer) clearInterval(pollTimer);
+        $('processing').hidden = true;
+        $('cancelRow').hidden = true;
+        $('statusBox').hidden = false;
+        $('statusBox').className = 'message error';
+        $('statusBox').textContent = '已取消，未保存数据';
+    });
+    $('saveBtn').addEventListener('click', save);
+    $('confirmBtn').addEventListener('click', confirm);
+    $('retryBtn').addEventListener('click', startGenerate);
+    $('regenBtn').addEventListener('click', startGenerate);
+    $('discardBtn').addEventListener('click', async function () {
+        await fetch('/api/integrated/tasks/' + currentTaskId + '/discard', {method: 'POST'});
+        resetResult();
+        $('statusBox').hidden = false;
+        $('statusBox').className = 'message error';
+        $('statusBox').textContent = '已放弃生成结果';
+    });
+
+    loadList();
+
+    if (new URLSearchParams(window.location.search).get('auto') === '1') {
+        startGenerate();
+    }
+</script>
+</body>
+</html>

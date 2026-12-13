@@ -104,6 +104,20 @@ public class PlanService {
     }
 
     /**
+     * 确认活动方案，状态由 GENERATED 转为 CONFIRMED。
+     */
+    @Transactional
+    public PlanResponse confirm(Long id) {
+        Plan plan = planRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("活动方案不存在, id=" + id));
+        plan.setStatus(PlanStatus.CONFIRMED);
+        plan.setUpdatedAt(LocalDateTime.now());
+        Plan updated = planRepository.save(plan);
+        log.info("确认活动方案成功 id={}", id);
+        return toResponse(updated);
+    }
+
+    /**
      * 实体转响应对象。
      */
     private PlanResponse toResponse(Plan plan) {

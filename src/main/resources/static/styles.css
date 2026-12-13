@@ -96,6 +96,10 @@ button:disabled {
     gap: 10px;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 .btn-secondary {
     background: #fff;
     color: #1d4ed8;
