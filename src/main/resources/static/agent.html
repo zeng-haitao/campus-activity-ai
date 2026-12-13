@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单 Agent 运行台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <h1>单 Agent 运行台</h1>
+    <p class="subtitle">模型自主调用工具，状态可查看、可确认、可终止</p>
+</header>
+
+<main class="layout" style="grid-template-columns: 1fr;">
+    <section class="card">
+        <h2>下达目标</h2>
+        <div class="row" style="grid-template-columns: 1fr auto;">
+            <input type="text" id="goal" value="系统里现在有多少个方案？各状态分别有几个？总预算是多少？">
+            <button type="button" id="runBtn" style="width:auto;padding:9px 24px;">启动</button>
+        </div>
+        <div class="row" style="grid-template-columns: auto auto 1fr; margin-top:10px;">
+            <button type="button" id="cancelBtn" disabled>终止运行</button>
+            <span id="statusText" class="plan-meta"></span>
+            <span></span>
+        </div>
+        <div id="confirmBox" class="message" style="display:none; margin-top:10px;">
+            <div id="confirmDetail"></div>
+            <div style="margin-top:8px;">
+                <button type="button" id="approveBtn">同意执行</button>
+                <button type="button" id="rejectBtn">拒绝</button>
+            </div>
+        </div>
+        <div id="answerBox" class="message" hidden></div>
+        <div id="stepBox" class="plan-list" style="margin-top:12px;"></div>
+    </section>
+</main>
+
+<script>
+    let runId = null;
+    let timer = null;
+    const $ = function (id) { return document.getElementById(id); };
+
+    async function start() {
+        const goal = $('goal').value.trim();
+        if (!goal) { alert('请输入目标'); return; }
+        const res = await fetch('/api/agent/run', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({goal: goal})
+        });
+        const data = await res.json();
+        runId = data.runId;
+        $('runBtn').disabled = true;
+        $('cancelBtn').disabled = false;
+        timer = setInterval(refresh, 1200);
+        refresh();
+    }
+
+    async function refresh() {
+        const res = await fetch('/api/agent/' + runId);
+        const data = await res.json();
+        $('statusText').textContent = '状态：' + data.status + '　步数：' + data.stepCount
+            + '　耗时：' + data.elapsedMs + 'ms';
+
+        renderConfirm(data);
+        renderSteps(data);
+
+        if (data.status === 'SUCCESS' || data.status === 'FAILED' || data.status === 'STOPPED') {
+            clearInterval(timer);
+            $('runBtn').disabled = false;
+            $('cancelBtn').disabled = true;
+            $('confirmBox').style.display = 'none';
+            const box = $('answerBox');
+            box.className = 'message ' + (data.status === 'SUCCESS' ? 'success' : 'error');
+            box.textContent = data.finalAnswer ? data.finalAnswer
+                : ('未完成：' + (data.errorReason || ''));
+            box.hidden = false;
+        }
+    }
+
+    function renderConfirm(data) {
+        if (data.status === 'WAITING_CONFIRMATION' && data.pending) {
+            $('confirmBox').style.display = 'block';
+            $('confirmDetail').textContent = '请求执行写操作：' + data.pending.toolName
+                + '，参数：' + JSON.stringify(data.pending.args);
+        } else {
+            $('confirmBox').style.display = 'none';
+        }
+    }
+
+    function renderSteps(data) {
+        if (!data.stepRecords || !data.stepRecords.length) {
+            $('stepBox').innerHTML = '';
+            return;
+        }
+        $('stepBox').innerHTML = '<h2 style="font-size:16px;">执行记录</h2>'
+            + data.stepRecords.map(function (r) {
+                const text = r.kind + (r.toolName ? ' / ' + r.toolName : '')
+                    + (r.argsSummary ? ' / ' + r.argsSummary : '')
+                    + (r.error ? ' / 错误：' + r.error : '')
+                    + ' / ' + r.elapsedMs + 'ms';
+                return '<div class="plan-item"><div class="plan-title">' + text + '</div></div>';
+            }).join('');
+    }
+
+    async function decide(approved) {
+        await fetch('/api/agent/' + runId + '/confirm', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({approved: approved})
+        });
+        $('confirmBox').style.display = 'none';
+        refresh();
+    }
+
+    async function cancel() {
+        await fetch('/api/agent/' + runId + '/cancel', {method: 'POST'});
+        refresh();
+    }
+
+    $('runBtn').addEventListener('click', start);
+    $('cancelBtn').addEventListener('click', cancel);
+    $('approveBtn').addEventListener('click', function () { decide(true); });
+    $('rejectBtn').addEventListener('click', function () { decide(false); });
+
+    function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    // 自动运行并等待终态：不使用持续轮询，便于无头截图
+    async function runOnce() {
+        const goal = $('goal').value.trim();
+        let res = await fetch('/api/agent/run', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({goal: goal})
+        });
+        let data = await res.json();
+        runId = data.runId;
+        $('runBtn').disabled = true;
+        $('cancelBtn').disabled = false;
+
+        while (data.status === 'RUNNING' || data.status === 'WAITING_CONFIRMATION') {
+            await sleep(1000);
+            res = await fetch('/api/agent/' + runId);
+            data = await res.json();
+            $('statusText').textContent = '状态：' + data.status + '　步数：' + data.stepCount
+                + '　耗时：' + data.elapsedMs + 'ms';
+            renderConfirm(data);
+            renderSteps(data);
+        }
+
+        const box = $('answerBox');
+        box.className = 'message ' + (data.status === 'SUCCESS' ? 'success' : 'error');
+        box.textContent = data.finalAnswer ? data.finalAnswer
+            : ('未完成：' + (data.errorReason || ''));
+        box.hidden = false;
+        $('runBtn').disabled = false;
+        $('cancelBtn').disabled = true;
+        $('confirmBox').style.display = 'none';
+    }
+
+    // 支持通过 URL 参数 auto=1 自动启动，便于演示和截图
+    if (new URLSearchParams(window.location.search).get('auto') === '1') {
+        runOnce();
+    }
+</script>
+</body>
+</html>

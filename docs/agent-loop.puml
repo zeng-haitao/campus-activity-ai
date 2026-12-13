@@ -1,0 +1,33 @@
+@startuml
+title Agent 工具调用循环
+start
+:接收目标，初始化上下文;
+repeat
+  :调用模型;
+  if (模型返回工具调用?) then (是)
+    :程序检查工具白名单与参数 Schema;
+    if (工具需要确认?) then (是)
+      :展示操作内容，等待用户确认;
+      if (用户同意?) then (是)
+        :执行工具;
+      else (否/超时)
+        :回传“操作未执行”;
+      endif
+    else (否)
+      :执行工具;
+    endif
+    :工具结果加入上下文并回传模型;
+  else (否，最终回答)
+    :程序核对成功标准;
+    if (符合?) then (是)
+      :成功结束;
+      stop
+    else (否)
+      :反馈不一致，要求重新核对;
+    endif
+  endif
+  :停止检查（步数/时限/用户取消）;
+repeat while (未触发停止) is (继续)
+:停止并说明原因;
+stop
+@enduml

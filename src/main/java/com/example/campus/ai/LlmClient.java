@@ -42,6 +42,28 @@ public class LlmClient {
         messages.add(new ChatRequest.Message("user", userMessage));
         ChatRequest request = new ChatRequest(properties.getModel(), messages, 0.3);
 
+        ChatResponse body = doPost(request);
+        String content = body.getChoices().get(0).getMessage().getContent();
+        log.info("模型调用成功 length={}", content.length());
+        return content;
+    }
+
+    /**
+     * 带工具定义的多轮调用，返回完整响应（可能含工具调用请求）。
+     */
+    public ChatResponse complete(List<ChatRequest.Message> messages, List<ToolDefinition> tools) {
+        ChatRequest request = new ChatRequest();
+        request.setModel(properties.getModel());
+        request.setMessages(messages);
+        request.setTemperature(0.3);
+        request.setTools(tools);
+        return doPost(request);
+    }
+
+    /**
+     * 执行一次带重试的 POST，返回完整响应。
+     */
+    private ChatResponse doPost(ChatRequest request) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", "Bearer " + properties.getApiKey());
         headers.set("Content-Type", "application/json");
@@ -57,9 +79,7 @@ public class LlmClient {
                 if (body == null || body.getChoices().isEmpty()) {
                     throw new RestClientException("模型返回为空");
                 }
-                String content = body.getChoices().get(0).getMessage().getContent();
-                log.info("模型调用成功 attempt={} length={}", attempt, content.length());
-                return content;
+                return body;
             } catch (RestClientException ex) {
                 lastError = ex;
                 log.warn("模型调用失败 attempt={} reason={}", attempt, ex.getMessage());
