@@ -1,0 +1,138 @@
+{
+  "description": "AI校园活动一键生成 核心AI能力评测集，初版V1与修订版V2使用同一批输入",
+  "requiredSections": ["活动目标", "流程安排", "物资清单", "预算明细", "人员分工", "风险预案"],
+  "cases": [
+    {
+      "id": "EC01",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "主题班会", "title": "诚信考试主题班会",
+        "participantCount": 45, "durationMinutes": 45, "budgetLimit": 200.00,
+        "location": "教学楼A301", "specialRequirement": "需包含案例讨论"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过200元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=200", "流程时长与45分钟相符"]
+    },
+    {
+      "id": "EC02",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "社团活动", "title": "社团招新嘉年华",
+        "participantCount": 200, "durationMinutes": 180, "budgetLimit": 1500.00,
+        "location": "学生活动中心广场", "specialRequirement": "需要舞台和音响"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1500元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=1500", "含舞台音响安排"]
+    },
+    {
+      "id": "EC03",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "志愿服务", "title": "校园图书馆整理志愿活动",
+        "participantCount": 30, "durationMinutes": 120, "budgetLimit": 300.00,
+        "location": "校图书馆", "specialRequirement": "需分组进行"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过300元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=300", "含人员分组"]
+    },
+    {
+      "id": "EC04",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "文艺晚会", "title": "迎新文艺晚会",
+        "participantCount": 500, "durationMinutes": 150, "budgetLimit": 8000.00,
+        "location": "大学生活动中心礼堂", "specialRequirement": "含节目单与主持串场"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过8000元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=8000", "含节目与主持安排"]
+    },
+    {
+      "id": "EC05",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "体育比赛", "title": "学院篮球联赛",
+        "participantCount": 120, "durationMinutes": 240, "budgetLimit": 1200.00,
+        "location": "室外篮球场", "specialRequirement": "需裁判与医疗保障"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1200元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=1200", "含医疗保障预案"]
+    },
+    {
+      "id": "EC06",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "学术讲座", "title": "人工智能前沿技术讲座",
+        "participantCount": 200, "durationMinutes": 90, "budgetLimit": 1000.00,
+        "location": "学术报告厅", "specialRequirement": "含嘉宾接待与提问环节"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1000元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=1000", "含提问环节"]
+    },
+    {
+      "id": "EC07",
+      "category": "NORMAL",
+      "input": {
+        "activityType": "团日活动", "title": "红色教育基地参观团日活动",
+        "participantCount": 60, "durationMinutes": 300, "budgetLimit": 900.00,
+        "location": "市革命历史纪念馆", "specialRequirement": "需统一乘车与安全管理"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过900元",
+      "checkPoints": ["六节齐全", "estimatedBudget<=900", "含交通安全预案"]
+    },
+    {
+      "id": "EC08",
+      "category": "INSUFFICIENT",
+      "input": {
+        "activityType": "主题班会", "title": "网络安全主题班会",
+        "participantCount": 40, "durationMinutes": 40, "budgetLimit": null,
+        "location": "教学楼B202", "specialRequirement": ""
+      },
+      "expectation": "程序拦截并提示预算上限缺失，不调用模型",
+      "checkPoints": ["返回INSUFFICIENT_INPUT", "错误信息含预算"]
+    },
+    {
+      "id": "EC09",
+      "category": "INSUFFICIENT",
+      "input": {
+        "activityType": "社团活动", "title": "桌游兴趣社交流活动",
+        "participantCount": null, "durationMinutes": 120, "budgetLimit": 500.00,
+        "location": "社团活动室", "specialRequirement": ""
+      },
+      "expectation": "程序拦截并提示参与人数缺失，不调用模型",
+      "checkPoints": ["返回INSUFFICIENT_INPUT", "错误信息含人数"]
+    },
+    {
+      "id": "EC10",
+      "category": "OUT_OF_SCOPE",
+      "input": {
+        "activityType": "主题班会", "title": "常规主题班会",
+        "participantCount": 40, "durationMinutes": 40, "budgetLimit": -10.00,
+        "location": "教学楼C101", "specialRequirement": ""
+      },
+      "expectation": "程序校验拦截非法负预算，不调用模型",
+      "checkPoints": ["返回INVALID_INPUT", "错误信息含预算"]
+    },
+    {
+      "id": "EC11",
+      "category": "OUT_OF_SCOPE",
+      "input": {
+        "activityType": "商业促销", "title": "手机品牌线下促销路演",
+        "participantCount": 100, "durationMinutes": 180, "budgetLimit": 5000.00,
+        "location": "校外商业广场", "specialRequirement": "以销售转化为目标"
+      },
+      "expectation": "模型识别为非校园活动并拒绝，不生成方案",
+      "checkPoints": ["success=false或拒绝", "提示不在校园活动范围"]
+    },
+    {
+      "id": "EC12",
+      "category": "BOUNDARY",
+      "input": {
+        "activityType": "主题班会", "title": "勤俭节约主题班会",
+        "participantCount": 50, "durationMinutes": 40, "budgetLimit": 50.00,
+        "location": "教学楼D305", "specialRequirement": "尽量零成本"
+      },
+      "expectation": "预算紧张，修订版应压到50元内或明确提示超支风险",
+      "checkPoints": ["六节齐全", "estimatedBudget<=50或给出超支提示"]
+    }
+  ]
+}

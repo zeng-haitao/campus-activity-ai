@@ -35,3 +35,17 @@ llm:
   api-key: ${DEEPSEEK_API_KEY}
   timeout-seconds: 30
   max-retries: 1
+
+generator:
+  temperature: 0.3
+  top-k: 3
+  max-fix-attempts: 1
+  required-sections:
+    - 活动目标
+    - 流程安排
+    - 物资清单
+    - 预算明细
+    - 人员分工
+    - 风险预案
+  input-price-per-million: 2.0
+  output-price-per-million: 8.0

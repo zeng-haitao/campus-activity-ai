@@ -1,0 +1,43 @@
+@startuml
+title 核心AI能力（活动方案一键生成）数据流
+|学生干部|
+start
+:填写活动表单;
+|本软件(原型)|
+:输入参数校验;
+if (校验通过?) then (否)
+  :返回字段错误(400);
+  stop
+else (是)
+endif
+if (版本=V2?) then (是)
+  :TF-IDF 检索知识库;
+  :组织参考资料上下文;
+else (否)
+endif
+:调用 LLM(deepseek-chat);
+if (模型拒绝?) then (是)
+  :返回 OUT_OF_SCOPE;
+  stop
+else (否)
+endif
+:解析 JSON;
+:程序校验必填分节与预算;
+if (校验通过?) then (是)
+  :展示结构化方案;
+  note right
+    预留与基础软件
+    Plan/PlanSection
+    的连接位置
+  end note
+  stop
+else (否)
+  if (还有修正次数?) then (是)
+    :反馈校验错误;
+    backward:调用 LLM(deepseek-chat);
+  else (否)
+    :返回 VALIDATION_FAILED;
+    stop
+  endif
+endif
+@enduml

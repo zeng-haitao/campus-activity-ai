@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园活动一键生成（核心AI能力）</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <h1>AI校园活动一键生成</h1>
+    <p class="subtitle">填写活动表单，AI 生成结构化完整方案并校验预算与分节</p>
+</header>
+
+<main class="layout">
+    <section class="card">
+        <h2>活动信息</h2>
+        <label>活动类型
+            <input type="text" id="activityType" value="主题班会">
+        </label>
+        <label>活动主题
+            <input type="text" id="title" value="诚信考试主题班会">
+        </label>
+        <div class="row">
+            <label>参与人数
+                <input type="number" id="participantCount" value="45" min="1">
+            </label>
+            <label>时长（分钟）
+                <input type="number" id="durationMinutes" value="45" min="1">
+            </label>
+        </div>
+        <div class="row">
+            <label>预算上限（元）
+                <input type="number" id="budgetLimit" value="200" min="0" step="0.01">
+            </label>
+            <label>活动地点
+                <input type="text" id="location" value="教学楼A301">
+            </label>
+        </div>
+        <label>特殊要求
+            <textarea id="specialRequirement" rows="2">需包含案例讨论</textarea>
+        </label>
+        <button type="button" id="genBtn">一键生成方案</button>
+        <div id="inputMsg" class="message error" hidden></div>
+    </section>
+
+    <section class="card">
+        <h2>生成结果</h2>
+        <div id="statusBox" class="message" hidden></div>
+        <div id="planBox" class="plan-list"></div>
+        <div id="metaBox" class="plan-meta" style="margin-top:12px;"></div>
+    </section>
+</main>
+
+<script>
+    const genBtn = document.getElementById('genBtn');
+    const inputMsg = document.getElementById('inputMsg');
+    const statusBox = document.getElementById('statusBox');
+    const planBox = document.getElementById('planBox');
+    const metaBox = document.getElementById('metaBox');
+
+    function collectInput() {
+        return {
+            activityType: document.getElementById('activityType').value.trim(),
+            title: document.getElementById('title').value.trim(),
+            participantCount: Number(document.getElementById('participantCount').value),
+            durationMinutes: Number(document.getElementById('durationMinutes').value),
+            budgetLimit: Number(document.getElementById('budgetLimit').value),
+            location: document.getElementById('location').value.trim(),
+            specialRequirement: document.getElementById('specialRequirement').value.trim()
+        };
+    }
+
+    function resetViews() {
+        inputMsg.hidden = true;
+        statusBox.hidden = true;
+        planBox.innerHTML = '';
+        metaBox.innerHTML = '';
+    }
+
+    async function generate() {
+        resetViews();
+        genBtn.disabled = true;
+        genBtn.textContent = '生成中...';
+        try {
+            const res = await fetch('/api/generate?version=V1', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(collectInput())
+            });
+            const data = await res.json();
+
+            if (res.status === 400) {
+                const fields = data.fields || {};
+                inputMsg.textContent = '输入校验失败：' + Object.values(fields).join('；');
+                inputMsg.hidden = false;
+                return;
+            }
+            renderResult(data);
+        } catch (e) {
+            inputMsg.textContent = '请求失败，请稍后重试';
+            inputMsg.hidden = false;
+        } finally {
+            genBtn.disabled = false;
+            genBtn.textContent = '一键生成方案';
+        }
+    }
+
+    function renderResult(data) {
+        statusBox.hidden = false;
+        statusBox.className = 'message ' + (data.success ? 'success' : 'error');
+        statusBox.textContent = data.success
+            ? '生成成功，已通过分节与预算校验'
+            : ('未通过：' + (data.errorType || '生成失败'));
+
+        if (data.plan) {
+            const head = document.createElement('div');
+            head.className = 'plan-item';
+            head.innerHTML = '<div class="plan-title">' + (data.plan.title || '') + '</div>'
+                + '<div class="plan-meta">预估总预算：'
+                + (data.plan.estimatedBudget == null ? '未提供' : data.plan.estimatedBudget + ' 元') + '</div>';
+            planBox.appendChild(head);
+
+            (data.plan.sections || []).forEach(function (s) {
+                const item = document.createElement('div');
+                item.className = 'plan-item';
+                item.innerHTML = '<div class="plan-title">' + s.sectionType + '</div>'
+                    + '<div class="plan-meta" style="white-space:pre-wrap;">' + s.content + '</div>';
+                planBox.appendChild(item);
+            });
+        }
+
+        if (data.validationErrors && data.validationErrors.length) {
+            const err = document.createElement('div');
+            err.className = 'message error';
+            err.style.marginTop = '12px';
+            err.textContent = data.validationErrors.join('；');
+            planBox.appendChild(err);
+        }
+
+        metaBox.innerHTML = '版本：V1 · 模型调用：' + data.modelCalls
+            + ' 次 · Token：' + data.totalTokens + '（输入 ' + data.promptTokens
+            + ' / 输出 ' + data.completionTokens + '）· 耗时：' + data.elapsedMs
+            + ' ms · 估算费用：' + data.estimatedCost + ' 元';
+    }
+
+    genBtn.addEventListener('click', generate);
+
+    if (new URLSearchParams(window.location.search).get('auto') === '1') {
+        generate();
+    }
+</script>
+</body>
+</html>

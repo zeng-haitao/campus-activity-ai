@@ -49,6 +49,17 @@ public class LlmClient {
     }
 
     /**
+     * 单轮对话，返回完整响应（含内容与 Token 用量），便于上层记录用量。
+     */
+    public ChatResponse chatResponse(String systemPrompt, String userMessage, double temperature) {
+        List<ChatRequest.Message> messages = new ArrayList<>();
+        messages.add(new ChatRequest.Message("system", systemPrompt));
+        messages.add(new ChatRequest.Message("user", userMessage));
+        ChatRequest request = new ChatRequest(properties.getModel(), messages, temperature);
+        return doPost(request);
+    }
+
+    /**
      * 带工具定义的多轮调用，返回完整响应（可能含工具调用请求）。
      */
     public ChatResponse complete(List<ChatRequest.Message> messages, List<ToolDefinition> tools) {
