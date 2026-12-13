@@ -40,6 +40,12 @@
         <label>特殊要求
             <textarea id="specialRequirement" rows="2">需包含案例讨论</textarea>
         </label>
+        <label>原型版本
+            <select id="version">
+                <option value="V1">V1 直接生成（基线）</option>
+                <option value="V2" selected>V2 RAG 增强（修订版）</option>
+            </select>
+        </label>
         <button type="button" id="genBtn">一键生成方案</button>
         <div id="inputMsg" class="message error" hidden></div>
     </section>
@@ -49,6 +55,7 @@
         <div id="statusBox" class="message" hidden></div>
         <div id="planBox" class="plan-list"></div>
         <div id="metaBox" class="plan-meta" style="margin-top:12px;"></div>
+        <div id="sourceBox" style="margin-top:12px;"></div>
     </section>
 </main>
 
@@ -58,6 +65,7 @@
     const statusBox = document.getElementById('statusBox');
     const planBox = document.getElementById('planBox');
     const metaBox = document.getElementById('metaBox');
+    const sourceBox = document.getElementById('sourceBox');
 
     function collectInput() {
         return {
@@ -76,14 +84,16 @@
         statusBox.hidden = true;
         planBox.innerHTML = '';
         metaBox.innerHTML = '';
+        sourceBox.innerHTML = '';
     }
 
     async function generate() {
         resetViews();
+        const version = document.getElementById('version').value;
         genBtn.disabled = true;
         genBtn.textContent = '生成中...';
         try {
-            const res = await fetch('/api/generate?version=V1', {
+            const res = await fetch('/api/generate?version=' + version, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(collectInput())
@@ -138,15 +148,27 @@
             planBox.appendChild(err);
         }
 
-        metaBox.innerHTML = '版本：V1 · 模型调用：' + data.modelCalls
+        metaBox.innerHTML = '版本：' + data.version + ' · 模型调用：' + data.modelCalls
             + ' 次 · Token：' + data.totalTokens + '（输入 ' + data.promptTokens
             + ' / 输出 ' + data.completionTokens + '）· 耗时：' + data.elapsedMs
             + ' ms · 估算费用：' + data.estimatedCost + ' 元';
+
+        if (data.retrievedSources && data.retrievedSources.length) {
+            sourceBox.innerHTML = '<h2 style="font-size:16px;">检索来源</h2>'
+                + data.retrievedSources.map(function (s) {
+                    return '<div class="plan-item"><div class="plan-meta">' + s + '</div></div>';
+                }).join('');
+        }
     }
 
     genBtn.addEventListener('click', generate);
 
-    if (new URLSearchParams(window.location.search).get('auto') === '1') {
+    // 支持 URL 参数 auto=1 自动生成，version 指定版本，便于演示与截图
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('version')) {
+        document.getElementById('version').value = params.get('version');
+    }
+    if (params.get('auto') === '1') {
         generate();
     }
 </script>
