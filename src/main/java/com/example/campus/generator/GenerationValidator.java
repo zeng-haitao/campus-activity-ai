@@ -13,6 +13,9 @@ import java.util.Map;
 @Component
 public class GenerationValidator {
 
+    /** 每个必填分节去除空白后的最小字符数，确定性长度校验，防止“略/待定”等空壳分节。 */
+    public static final int MIN_SECTION_LENGTH = 10;
+
     public List<String> validate(GeneratedPlan plan, GenerationInput input,
                                  List<String> requiredSections) {
         List<String> errors = new ArrayList<>();
@@ -40,6 +43,9 @@ public class GenerationValidator {
             String content = sectionMap.get(required);
             if (content == null || content.trim().isEmpty()) {
                 errors.add("缺少必填分节或分节内容为空：" + required);
+            } else if (content.trim().length() < MIN_SECTION_LENGTH) {
+                errors.add("分节内容过短、缺少可执行细节（不少于 " + MIN_SECTION_LENGTH
+                        + " 个字符）：" + required);
             }
         }
         return errors;

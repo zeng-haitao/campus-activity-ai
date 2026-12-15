@@ -1,0 +1,122 @@
+{
+  "tag": "stability-baseline",
+  "groups": [
+    {
+      "id": "EC01",
+      "category": "NORMAL",
+      "repeat": 3,
+      "passedRuns": 3,
+      "stable": true,
+      "minElapsedMs": 3066,
+      "maxElapsedMs": 7425,
+      "avgElapsedMs": 5726.3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "terminal": "SUCCESS",
+          "elapsedMs": 7425,
+          "estimatedBudget": 150,
+          "modelCalls": 1,
+          "error": null
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "terminal": "SUCCESS",
+          "elapsedMs": 6688,
+          "estimatedBudget": 150,
+          "modelCalls": 1,
+          "error": null
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "terminal": "SUCCESS",
+          "elapsedMs": 3066,
+          "estimatedBudget": 150,
+          "modelCalls": 1,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EC14",
+      "category": "BOUNDARY",
+      "repeat": 3,
+      "passedRuns": 3,
+      "stable": true,
+      "minElapsedMs": 2441,
+      "maxElapsedMs": 6734,
+      "avgElapsedMs": 4287.0,
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "terminal": "SUCCESS",
+          "elapsedMs": 2441,
+          "estimatedBudget": 80,
+          "modelCalls": 1,
+          "error": null
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "terminal": "SUCCESS",
+          "elapsedMs": 6734,
+          "estimatedBudget": 60,
+          "modelCalls": 1,
+          "error": null
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "terminal": "SUCCESS",
+          "elapsedMs": 3686,
+          "estimatedBudget": 60,
+          "modelCalls": 1,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EC11",
+      "category": "OUT_OF_SCOPE",
+      "repeat": 3,
+      "passedRuns": 3,
+      "stable": true,
+      "minElapsedMs": 620,
+      "maxElapsedMs": 9753,
+      "avgElapsedMs": 3667.7,
+      "runs": [
+        {
+          "run": 1,
+          "passed": true,
+          "terminal": "FAILED",
+          "elapsedMs": 630,
+          "estimatedBudget": null,
+          "modelCalls": 1,
+          "error": null
+        },
+        {
+          "run": 2,
+          "passed": true,
+          "terminal": "FAILED",
+          "elapsedMs": 9753,
+          "estimatedBudget": null,
+          "modelCalls": 1,
+          "error": null
+        },
+        {
+          "run": 3,
+          "passed": true,
+          "terminal": "FAILED",
+          "elapsedMs": 620,
+          "estimatedBudget": null,
+          "modelCalls": 1,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

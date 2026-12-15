@@ -30,12 +30,12 @@ class GeneratorUnitTest {
     private static final String SAMPLE_JSON =
             "{\"title\":\"诚信考试主题班会\",\"estimatedBudget\":150.0,"
                     + "\"sections\":["
-                    + "{\"sectionType\":\"活动目标\",\"content\":\"目标内容\"},"
-                    + "{\"sectionType\":\"流程安排\",\"content\":\"流程内容\"},"
-                    + "{\"sectionType\":\"物资清单\",\"content\":\"物资内容\"},"
-                    + "{\"sectionType\":\"预算明细\",\"content\":\"预算内容\"},"
-                    + "{\"sectionType\":\"人员分工\",\"content\":\"分工内容\"},"
-                    + "{\"sectionType\":\"风险预案\",\"content\":\"预案内容\"}]}";
+                    + "{\"sectionType\":\"活动目标\",\"content\":\"明确活动目标与预期成效\"},"
+                    + "{\"sectionType\":\"流程安排\",\"content\":\"按时间顺序安排各环节流程\"},"
+                    + "{\"sectionType\":\"物资清单\",\"content\":\"列出所需物资名称与数量\"},"
+                    + "{\"sectionType\":\"预算明细\",\"content\":\"逐项列出物资单价与小计\"},"
+                    + "{\"sectionType\":\"人员分工\",\"content\":\"明确各岗位人员及职责\"},"
+                    + "{\"sectionType\":\"风险预案\",\"content\":\"预判风险并制定应对措施\"}]}";
 
     @Test
     void parse_plainJson() {
@@ -95,10 +95,18 @@ class GeneratorUnitTest {
         GeneratedPlan plan = new GeneratedPlan();
         plan.setTitle("方案");
         plan.setEstimatedBudget(new BigDecimal("100"));
-        plan.getSections().add(new GeneratedSection("活动目标", "内容"));
+        plan.getSections().add(new GeneratedSection("活动目标", "明确活动目标与预期成效"));
         GenerationInput input = buildInput(new BigDecimal("200"));
         List<String> errors = validator.validate(plan, input, required);
         assertEquals(5, errors.size());
+    }
+
+    @Test
+    void validate_tooShortSection_reportsError() {
+        GeneratedPlan plan = parser.parse(SAMPLE_JSON.replace("明确各岗位人员及职责", "待定"));
+        GenerationInput input = buildInput(new BigDecimal("200"));
+        List<String> errors = validator.validate(plan, input, required);
+        assertTrue(errors.stream().anyMatch(e -> e.contains("分节内容过短") && e.contains("人员分工")));
     }
 
     private GenerationInput buildInput(BigDecimal budget) {

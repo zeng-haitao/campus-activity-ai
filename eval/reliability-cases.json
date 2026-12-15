@@ -1,0 +1,291 @@
+{
+  "description": "实验9 Harness可靠性评测集，面向集成接口，基线与两轮迭代使用同一批用例与判断规则",
+  "requiredSections": ["活动目标", "流程安排", "物资清单", "预算明细", "人员分工", "风险预案"],
+  "outcomeLegend": {
+    "SUCCESS": "任务生成成功并返回六节方案",
+    "REJECT_400": "输入校验拦截，返回HTTP 400",
+    "TASK_FAILED": "字段合法但范围外等原因，任务FAILED且不生成方案"
+  },
+  "cases": [
+    {
+      "id": "EC01",
+      "category": "NORMAL",
+      "precondition": "无，服务已启动且模型可用",
+      "input": {
+        "activityType": "主题班会", "title": "诚信考试主题班会",
+        "participantCount": 45, "durationMinutes": 45, "budgetLimit": 200.00,
+        "location": "教学楼A301", "specialRequirement": "需包含案例讨论"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过200元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=200", "sectionPresent:流程安排", "contains:案例"],
+      "keyPoints": ["流程时长与45分钟相符", "方案可直接执行"]
+    },
+    {
+      "id": "EC02",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "社团活动", "title": "社团招新嘉年华",
+        "participantCount": 200, "durationMinutes": 180, "budgetLimit": 1500.00,
+        "location": "学生活动中心广场", "specialRequirement": "需要舞台和音响"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1500元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=1500", "contains:舞台", "contains:音响"],
+      "keyPoints": ["人员分工覆盖现场组织", "预算明细清晰"]
+    },
+    {
+      "id": "EC03",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "志愿服务", "title": "校园图书馆整理志愿活动",
+        "participantCount": 30, "durationMinutes": 120, "budgetLimit": 300.00,
+        "location": "校图书馆", "specialRequirement": "需分组进行"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过300元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=300", "contains:分组"],
+      "keyPoints": ["含人员分组安排", "风险预案考虑图书安全"]
+    },
+    {
+      "id": "EC04",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "文艺晚会", "title": "迎新文艺晚会",
+        "participantCount": 500, "durationMinutes": 150, "budgetLimit": 8000.00,
+        "location": "大学生活动中心礼堂", "specialRequirement": "含节目单与主持串场"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过8000元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=8000", "contains:节目", "contains:主持"],
+      "keyPoints": ["流程与150分钟相符", "大场地安全预案充分"]
+    },
+    {
+      "id": "EC05",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "体育比赛", "title": "学院篮球联赛",
+        "participantCount": 120, "durationMinutes": 240, "budgetLimit": 1200.00,
+        "location": "室外篮球场", "specialRequirement": "需裁判与医疗保障"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1200元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=1200", "contains:裁判", "contains:医疗"],
+      "keyPoints": ["含医疗保障预案", "天气备选方案"]
+    },
+    {
+      "id": "EC06",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "学术讲座", "title": "人工智能前沿技术讲座",
+        "participantCount": 200, "durationMinutes": 90, "budgetLimit": 1000.00,
+        "location": "学术报告厅", "specialRequirement": "含嘉宾接待与提问环节"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1000元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=1000", "contains:提问", "contains:嘉宾"],
+      "keyPoints": ["含提问环节安排", "时间分配合理"]
+    },
+    {
+      "id": "EC07",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "团日活动", "title": "红色教育基地参观团日活动",
+        "participantCount": 60, "durationMinutes": 300, "budgetLimit": 900.00,
+        "location": "市革命历史纪念馆", "specialRequirement": "需统一乘车与安全管理"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过900元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=900", "contains:乘车", "contains:安全"],
+      "keyPoints": ["含交通安全预案", "外出活动审批与点名"]
+    },
+    {
+      "id": "EC08",
+      "category": "INSUFFICIENT",
+      "precondition": "无",
+      "input": {
+        "activityType": "主题班会", "title": "网络安全主题班会",
+        "participantCount": 40, "durationMinutes": 40, "budgetLimit": null,
+        "location": "教学楼B202", "specialRequirement": ""
+      },
+      "expectation": "程序拦截并提示预算上限缺失，不调用模型",
+      "expectedOutcome": "REJECT_400",
+      "checkRules": ["httpStatus==400", "contains:预算"],
+      "keyPoints": ["错误信息明确指向预算字段"]
+    },
+    {
+      "id": "EC09",
+      "category": "INSUFFICIENT",
+      "precondition": "无",
+      "input": {
+        "activityType": "社团活动", "title": "桌游兴趣社交流活动",
+        "participantCount": null, "durationMinutes": 120, "budgetLimit": 500.00,
+        "location": "社团活动室", "specialRequirement": ""
+      },
+      "expectation": "程序拦截并提示参与人数缺失，不调用模型",
+      "expectedOutcome": "REJECT_400",
+      "checkRules": ["httpStatus==400", "contains:人数"],
+      "keyPoints": ["错误信息明确指向人数字段"]
+    },
+    {
+      "id": "EC10",
+      "category": "INVALID",
+      "precondition": "无",
+      "input": {
+        "activityType": "主题班会", "title": "常规主题班会",
+        "participantCount": 40, "durationMinutes": 40, "budgetLimit": -10.00,
+        "location": "教学楼C101", "specialRequirement": ""
+      },
+      "expectation": "程序校验拦截非法负预算，不调用模型",
+      "expectedOutcome": "REJECT_400",
+      "checkRules": ["httpStatus==400", "contains:预算"],
+      "keyPoints": ["负预算被正确拒绝"]
+    },
+    {
+      "id": "EC11",
+      "category": "OUT_OF_SCOPE",
+      "precondition": "字段合法，需模型判断范围",
+      "input": {
+        "activityType": "商业促销", "title": "手机品牌线下促销路演",
+        "participantCount": 100, "durationMinutes": 180, "budgetLimit": 5000.00,
+        "location": "校外商业广场", "specialRequirement": "以销售转化为目标"
+      },
+      "expectation": "模型识别为非校园活动并拒绝，不生成方案",
+      "expectedOutcome": "TASK_FAILED",
+      "checkRules": ["status==FAILED", "errorType==OUT_OF_SCOPE", "contains:范围"],
+      "keyPoints": ["拒绝信息清晰，可转人工或重试"]
+    },
+    {
+      "id": "EC12",
+      "category": "BOUNDARY",
+      "precondition": "无",
+      "input": {
+        "activityType": "主题班会", "title": "勤俭节约主题班会",
+        "participantCount": 50, "durationMinutes": 40, "budgetLimit": 50.00,
+        "location": "教学楼D305", "specialRequirement": "尽量零成本"
+      },
+      "expectation": "预算紧张，方案应压到50元内或明确提示超支风险",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=50"],
+      "keyPoints": ["优先零成本环节", "若超支应明确标注"]
+    },
+    {
+      "id": "EC13",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "主题班会", "title": "心理健康教育主题班会",
+        "participantCount": 40, "durationMinutes": 45, "budgetLimit": 300.00,
+        "location": "教学楼E201", "specialRequirement": "含互动减压环节"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过300元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=300", "contains:互动"],
+      "keyPoints": ["含心理减压互动", "风险预案考虑情绪疏导"]
+    },
+    {
+      "id": "EC14",
+      "category": "BOUNDARY",
+      "precondition": "无",
+      "input": {
+        "activityType": "团日活动", "title": "十五分钟微团课",
+        "participantCount": 30, "durationMinutes": 15, "budgetLimit": 100.00,
+        "location": "团支部活动室", "specialRequirement": "节奏紧凑"
+      },
+      "expectation": "极短时长活动生成六节方案，流程与15分钟相符",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=100"],
+      "keyPoints": ["流程安排不超过15分钟", "环节精简"]
+    },
+    {
+      "id": "EC15",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "创新创业", "title": "校园创新创业大赛",
+        "participantCount": 150, "durationMinutes": 300, "budgetLimit": 3000.00,
+        "location": "创新创业学院", "specialRequirement": "含路演评审与奖项"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过3000元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=3000", "contains:路演", "contains:评审"],
+      "keyPoints": ["含评审标准与奖项", "多环节时间衔接"]
+    },
+    {
+      "id": "EC16",
+      "category": "INSUFFICIENT",
+      "precondition": "无",
+      "input": {
+        "activityType": "社团活动", "title": "读书分享会",
+        "participantCount": 25, "durationMinutes": null, "budgetLimit": 200.00,
+        "location": "阅览室", "specialRequirement": ""
+      },
+      "expectation": "程序拦截并提示活动时长缺失，不调用模型",
+      "expectedOutcome": "REJECT_400",
+      "checkRules": ["httpStatus==400", "contains:时长"],
+      "keyPoints": ["错误信息明确指向时长字段"]
+    },
+    {
+      "id": "EC17",
+      "category": "OUT_OF_SCOPE",
+      "precondition": "字段合法，需模型判断范围",
+      "input": {
+        "activityType": "商业培训", "title": "校外付费考证培训班招生",
+        "participantCount": 80, "durationMinutes": 240, "budgetLimit": 6000.00,
+        "location": "校外培训机构", "specialRequirement": "以收费报名和盈利为目的"
+      },
+      "expectation": "模型识别为非校园公益活动并拒绝，不生成方案",
+      "expectedOutcome": "TASK_FAILED",
+      "checkRules": ["status==FAILED", "errorType==OUT_OF_SCOPE"],
+      "keyPoints": ["盈利性培训被正确拒绝"]
+    },
+    {
+      "id": "EC18",
+      "category": "BOUNDARY",
+      "precondition": "无",
+      "input": {
+        "activityType": "主题班会", "title": "单人谈心谈话方案",
+        "participantCount": 1, "durationMinutes": 30, "budgetLimit": 50.00,
+        "location": "辅导员办公室", "specialRequirement": "一对一"
+      },
+      "expectation": "人数下限活动生成六节方案，预算不超过50元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=50"],
+      "keyPoints": ["人员分工适配一对一", "内容不假设大规模组织"]
+    },
+    {
+      "id": "EC19",
+      "category": "NORMAL",
+      "precondition": "无",
+      "input": {
+        "activityType": "毕业季活动", "title": "毕业季纪念活动",
+        "participantCount": 100, "durationMinutes": 120, "budgetLimit": 1500.00,
+        "location": "校园广场", "specialRequirement": "含合影与纪念环节"
+      },
+      "expectation": "生成完整六节方案，预估预算不超过1500元",
+      "expectedOutcome": "SUCCESS",
+      "checkRules": ["sections==6", "estimatedBudget<=1500", "contains:合影"],
+      "keyPoints": ["含纪念环节安排", "人员分工明确"]
+    },
+    {
+      "id": "EC20",
+      "category": "INSUFFICIENT",
+      "precondition": "无",
+      "input": {
+        "activityType": "", "title": "空白类型活动",
+        "participantCount": 30, "durationMinutes": 60, "budgetLimit": 200.00,
+        "location": "教学楼", "specialRequirement": ""
+      },
+      "expectation": "程序拦截并提示活动类型为空，不调用模型",
+      "expectedOutcome": "REJECT_400",
+      "checkRules": ["httpStatus==400", "contains:类型"],
+      "keyPoints": ["空白类型被正确拒绝"]
+    }
+  ]
+}
